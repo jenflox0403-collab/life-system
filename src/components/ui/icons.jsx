@@ -86,6 +86,20 @@ export function IconTimer(props) {
   )
 }
 
+// 주간표 — 7칸 격자 위에 세로 블록
+export function IconWeek(props) {
+  return (
+    <svg {...base} {...props}>
+      <rect x="3" y="4.5" width="18" height="15" rx="2" />
+      <path d="M3 8.5h18" strokeWidth="1.8" />
+      <path d="M9 8.5v11M15 8.5v11" strokeWidth="1.4" />
+      <rect x="4.7" y="10" width="2.6" height="4" rx="0.7" fill="currentColor" stroke="none" />
+      <rect x="10.7" y="12.3" width="2.6" height="5.2" rx="0.7" fill="currentColor" stroke="none" />
+      <rect x="16.7" y="10" width="2.6" height="6.6" rx="0.7" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
 // 설정 — 톱니
 export function IconSettings(props) {
   return (

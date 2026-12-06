@@ -5,13 +5,15 @@ import HabitsTab from './components/habits/HabitsTab.jsx'
 import CalendarTab from './components/calendar/CalendarTab.jsx'
 import ContentTab from './components/content/ContentTab.jsx'
 import JournalTab from './components/journal/JournalTab.jsx'
-import TimerTab from './components/timer/TimerTab.jsx'
+import WeekTimetableTab from './components/week/WeekTimetableTab.jsx'
 import SettingsSheet from './components/ui/SettingsSheet.jsx'
 import SosButton from './components/sos/SosButton.jsx'
 import SosOverlay from './components/sos/SosOverlay.jsx'
 import VerseButton from './components/verse/VerseButton.jsx'
 import VerseOverlay from './components/verse/VerseOverlay.jsx'
 import MiniTimer from './components/timer/MiniTimer.jsx'
+import TimerButton from './components/timer/TimerButton.jsx'
+import TimerOverlay from './components/timer/TimerOverlay.jsx'
 import PomodoroWatcher from './components/timer/PomodoroWatcher.jsx'
 import NotificationWatcher from './components/notify/NotificationWatcher.jsx'
 import SyncWatcher from './components/sync/SyncWatcher.jsx'
@@ -23,7 +25,7 @@ import {
   IconCalendar,
   IconContent,
   IconJournal,
-  IconTimer,
+  IconWeek,
   IconSettings,
 } from './components/ui/icons.jsx'
 
@@ -35,7 +37,7 @@ const TABS = [
   { id: 'calendar', label: '달력', en: 'Calendar', Icon: IconCalendar, screen: CalendarTab },
   { id: 'content', label: '콘텐츠', en: 'Content', Icon: IconContent, screen: ContentTab },
   { id: 'journal', label: '기록', en: 'Journal', Icon: IconJournal, screen: JournalTab },
-  { id: 'timer', label: '타이머', en: 'Timer', Icon: IconTimer, screen: TimerTab },
+  { id: 'week', label: '주간표', en: 'Week', Icon: IconWeek, screen: WeekTimetableTab },
 ]
 
 const WIDE_MIN = 1100 // 이 폭 이상일 때만 2분할 가능
@@ -65,6 +67,7 @@ export default function App() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   const [isSosOpen, setIsSosOpen] = useState(false)
   const [isVerseOpen, setIsVerseOpen] = useState(false)
+  const [isTimerOpen, setIsTimerOpen] = useState(false) // 타이머는 탭 대신 플로팅 버튼 → 전체화면
   // SOS에서 할 일을 추가했을 수 있으니, 닫힐 때 화면을 다시 마운트해 최신 데이터 로드
   const [screenEpoch, setScreenEpoch] = useState(0)
 
@@ -81,9 +84,9 @@ export default function App() {
     save('uiSplit', { on: splitOn, right: rightTab })
   }, [splitOn, rightTab])
 
-  // 팝업(SOS·설정)이 열려 있으면 숫자키 단축키를 막기 위한 최신 상태 참조
+  // 팝업(SOS·설정·타이머)이 열려 있으면 숫자키 단축키를 막기 위한 최신 상태 참조
   const overlayRef = useRef(false)
-  overlayRef.current = isSosOpen || isSettingsOpen
+  overlayRef.current = isSosOpen || isSettingsOpen || isTimerOpen
 
   // PC 단축키: 숫자 1~7 → (왼쪽) 탭 이동 (입력 중·팝업·조합키일 땐 무시)
   useEffect(() => {
@@ -210,7 +213,14 @@ export default function App() {
       <NotificationWatcher />
       {/* 동기화 감시자 — 앱 켤 때·돌아올 때·주기적으로 클라우드와 맞춤 */}
       <SyncWatcher />
-      <MiniTimer visible={activeTab !== 'timer' && !isSosOpen && !isVerseOpen} onGoTimer={() => setActiveTab('timer')} />
+      <MiniTimer
+        visible={!isTimerOpen && !isSosOpen && !isVerseOpen}
+        onGoTimer={() => setIsTimerOpen(true)}
+      />
+
+      {/* 타이머 플로팅 버튼 (말씀 버튼 위) + 전체화면 — 하단 탭에서 빼고 여기로 옮김 */}
+      {!isSosOpen && !isVerseOpen && !isTimerOpen && <TimerButton onOpen={() => setIsTimerOpen(true)} />}
+      {isTimerOpen && <TimerOverlay onClose={() => setIsTimerOpen(false)} />}
 
       {/* 말씀 플로팅 버튼 (SOS 위) + 읊조리기 오버레이 */}
       {!isSosOpen && !isVerseOpen && <VerseButton onOpen={() => setIsVerseOpen(true)} />}
