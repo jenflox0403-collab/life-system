@@ -136,7 +136,7 @@ export default function WeekGrid({
                     type="button"
                     onClick={() => onPickBlock(key, block)}
                     title={`${minutesToLabel(block.start)}–${minutesToLabel(block.end)} ${block.title ?? ''}`}
-                    className="absolute overflow-hidden rounded-[3px] text-left transition active:scale-[0.97]"
+                    className="absolute z-[5] overflow-hidden rounded-[3px] text-left transition active:scale-[0.97]"
                     style={{
                       top: `${topPct}%`,
                       height: `${heightPct}%`,
