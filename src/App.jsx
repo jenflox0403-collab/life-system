@@ -42,6 +42,9 @@ const TABS = [
 
 const WIDE_MIN = 1100 // 이 폭 이상일 때만 2분할 가능
 
+// 7일을 한 화면에 쫙 펼쳐야 하는 탭 — 보통 폭 제한(max-w-5xl)을 풀고 화면을 꽉 씀
+const FULL_WIDTH_TABS = new Set(['week'])
+
 // 화면이 넓은지 추적 (창 크기 바뀌면 자동 갱신)
 function useWide(minWidth) {
   const [wide, setWide] = useState(
@@ -73,6 +76,7 @@ export default function App() {
 
   const wide = useWide(WIDE_MIN)
   const twoPane = wide && splitOn // 넓은 화면 + 2분할 켜짐일 때만 두 칸
+  const fullWidth = !twoPane && FULL_WIDTH_TABS.has(activeTab) // 주간표 등 넓게 펼칠 화면
 
   const current = TABS.find((tab) => tab.id === activeTab)
   const Screen = current.screen
@@ -105,7 +109,11 @@ export default function App() {
   return (
     <div
       className={`mx-auto flex w-full flex-col ${
-        twoPane ? 'h-dvh max-w-[1700px] overflow-hidden' : 'min-h-dvh max-w-5xl'
+        twoPane
+          ? 'h-dvh max-w-[1700px] overflow-hidden'
+          : fullWidth
+            ? 'min-h-dvh max-w-[2000px]'
+            : 'min-h-dvh max-w-5xl'
       }`}
     >
       <header className="sticky top-0 z-10 flex shrink-0 items-center justify-between gap-2 border-b border-black/10 bg-white/80 px-5 py-3.5 shadow-[0_2px_12px_rgba(60,75,90,0.08)] backdrop-blur">
