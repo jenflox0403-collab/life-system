@@ -53,8 +53,9 @@ export default function DayHourCell({
 
       {segments.map(({ block, leftPct, widthPct, topPct, heightPct, isHead }) => {
         const segH = (heightPct / 100) * rowH
-        // 제목·완료 동그라미는 자리가 날 때만 (좁은 칸에 욱여넣으면 오탭이 남)
-        const showTitle = isHead && showDetail && widthPct >= 25
+        // 제목은 자리가 나면 표시 (좁을수록 더 넓은 조각에만) — 글자는 알아서 잘림
+        const showTitle = isHead && widthPct >= (showDetail ? 25 : 50)
+        // 완료 동그라미는 '플래너' 보기에서 칸이 충분히 클 때만 (좁은 칸에 넣으면 오탭이 남)
         const showCheck = isHead && showDetail && segH >= 24 && widthPct >= 50
         const timeRange = `${minutesToLabel(block.start)}–${minutesToLabel(block.end)}`
         return (
@@ -99,7 +100,11 @@ export default function DayHourCell({
                   </button>
                 )}
                 {showTitle && (
-                  <span className={`min-w-0 truncate text-[11px] font-bold ${block.done ? 'line-through' : ''}`}>
+                  <span
+                    className={`min-w-0 truncate font-bold ${showDetail ? 'text-[11px]' : 'text-[9px]'} ${
+                      block.done ? 'line-through' : ''
+                    }`}
+                  >
                     {block.done && !showCheck ? '✓ ' : ''}
                     {block.title}
                   </span>

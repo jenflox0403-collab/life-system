@@ -6,6 +6,13 @@ import DayHourCell from './DayHourCell.jsx'
 const DAY_LABELS = ['월', '화', '수', '목', '금', '토', '일']
 const GUTTER = 32 // 왼쪽 시간 칸 폭(px) — 가로로 밀어도 안 따라 움직이게 고정됨
 
+// 고정된 시간 칸 배경 — 반투명이면 밑으로 밀려오는 날짜 칸이 비쳐 보이므로
+// 불투명 바탕(surface) 위에 연한 회색 톤을 한 겹 얹어서 같은 색을 냄
+const GUTTER_BG = {
+  background: 'var(--color-surface)',
+  backgroundImage: 'linear-gradient(rgba(0,0,0,0.03), rgba(0,0,0,0.03))',
+}
+
 // 이 파일은 주간 플래너 격자 담당
 // 오늘 탭 타임블록(시간 행 + 10분 6칸)을 월~일 7개 나란히 붙여 놓은 모양입니다.
 export default function WeekGrid({
@@ -49,8 +56,8 @@ export default function WeekGrid({
         {/* ── 요일 머리 ── */}
         <div className="flex border-b border-black/15">
           <div
-            className="sticky left-0 z-20 shrink-0 border-r border-black/15 bg-[var(--color-surface)]"
-            style={{ width: GUTTER }}
+            className="sticky left-0 z-20 shrink-0 border-r border-black/15"
+            style={{ width: GUTTER, ...GUTTER_BG }}
           />
           {dayKeys.map((key, i) => {
             const isToday = key === todayK
@@ -85,8 +92,8 @@ export default function WeekGrid({
         {rows.map((row) => (
           <div key={row.start} className="flex border-b border-black/15" style={{ height: rowH }}>
             <div
-              className="sticky left-0 z-20 flex shrink-0 items-center justify-center border-r border-black/15 bg-black/[0.03] text-[11px] font-medium text-[var(--color-text)]"
-              style={{ width: GUTTER }}
+              className="sticky left-0 z-20 flex shrink-0 items-center justify-center border-r border-black/15 text-[11px] font-medium text-[var(--color-text)]"
+              style={{ width: GUTTER, ...GUTTER_BG }}
             >
               {Math.floor(row.start / 60) % 24}
             </div>
@@ -115,8 +122,8 @@ export default function WeekGrid({
         {/* ── 날짜별 합계 ── */}
         <div className="flex">
           <div
-            className="sticky left-0 z-20 flex shrink-0 items-center justify-center border-r border-black/15 bg-black/[0.03] text-[8px] leading-none text-[var(--color-muted)]"
-            style={{ width: GUTTER }}
+            className="sticky left-0 z-20 flex shrink-0 items-center justify-center border-r border-black/15 text-[8px] leading-none text-[var(--color-muted)]"
+            style={{ width: GUTTER, ...GUTTER_BG }}
           >
             합
           </div>

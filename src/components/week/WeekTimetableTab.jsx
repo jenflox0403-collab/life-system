@@ -145,7 +145,7 @@ export default function WeekTimetableTab() {
         <p className="mb-3 text-xs text-[var(--color-muted)]">
           {viewId === 'planner'
             ? '빈 칸을 탭하면 새 블록, 색칠된 칸을 탭하면 수정 · 한 칸 = 10분 · 띠 왼쪽 동그라미로 완료 체크'
-            : '일주일 훑어보기 — 색으로만 보여요 · 탭하면 수정, 자세히 보려면 ‘플래너’'}
+            : '일주일 훑어보기 — 탭하면 수정 · 완료 체크와 10분 칸은 ‘플래너’ 보기에서'}
         </p>
 
         <WeekGrid
