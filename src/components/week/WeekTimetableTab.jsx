@@ -6,6 +6,7 @@ import { weekDateKeys, weekKey, todayKey } from '../../lib/date.js'
 import { countHiddenBlocks, hoursLabel } from '../../lib/timegrid.js'
 import BlockEditor from '../today/BlockEditor.jsx'
 import WeekGrid from './WeekGrid.jsx'
+import WeekTodos from './WeekTodos.jsx'
 
 // 보기 두 가지 — 기본은 "플래너"(오늘 탭 격자를 7개 붙여 놓은 종이 플래너 모양)
 // planner: 10분 칸·제목·완료 동그라미까지 다 보임 (가로로 밀어서 봄)
@@ -26,7 +27,7 @@ function rangeLabel(keys) {
 // 이 파일은 "주간표" 탭 본체 담당 — 일주일 타임블록을 한 화면에서 보고 바로 고치기
 export default function WeekTimetableTab() {
   const [allBlocks, setAllBlocks] = useStoredState('timeblocks', {})
-  const [allTodos] = useStoredState('todos', [])
+  const [allTodos, setAllTodos] = useStoredState('todos', [])
   const [settings] = useStoredState('settings', {})
   const [weekOffset, setWeekOffset] = useState(0)
   // 보기 설정은 화면 설정이라 백업·동기화에 안 섞이게 따로 저장
@@ -164,17 +165,26 @@ export default function WeekTimetableTab() {
           onToggleDone={toggleBlockDone}
         />
 
+        {/* 요일별 할 일 — 오늘 탭과 같은 저장소라 그날 오늘 탭에도 그대로 뜸 */}
+        <div className="mt-3">
+          <WeekTodos
+            dayKeys={dayKeys}
+            todos={allTodos}
+            onChange={setAllTodos}
+            todayDateKey={todayKey()}
+          />
+        </div>
+
         {hiddenCount > 0 && (
           <p className="mt-3 text-xs text-[var(--color-danger)]">
             표 시간 범위({Math.floor(dayStart / 60)}시~{Math.floor(dayEnd / 60)}시) 밖에 있어 안 보이는 블록 {hiddenCount}개 —
             설정에서 범위를 넓히면 보여요
           </p>
         )}
-        {viewId === 'planner' && (
-          <p className="mt-2 text-[11px] text-[var(--color-muted)]">
-            좌우로 밀어서 요일을 넘겨요 (시간 칸은 따라 움직이지 않고 고정)
-          </p>
-        )}
+        <p className="mt-2 text-[11px] text-[var(--color-muted)]">
+          아래 ‘할 일’ 칸에 적으면 그날 오늘 탭 To-Do에도 똑같이 올라가요
+          {viewId === 'planner' && ' · 좌우로 밀어서 요일을 넘겨요 (시간 칸은 고정)'}
+        </p>
       </section>
 
       {editing && (
