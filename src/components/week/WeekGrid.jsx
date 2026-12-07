@@ -17,6 +17,7 @@ export default function WeekGrid({
   colMinWidth,
   onPickBlock,
   onPickEmpty,
+  onToggleDone,
 }) {
   const [now, setNow] = useState(() => new Date())
 
@@ -33,19 +34,13 @@ export default function WeekGrid({
   const hourTicks = []
   for (let t = dayStart; t < dayEnd; t += 60) hourTicks.push(t)
 
-  // ── 현재 시각 줄이 어느 칸에 들어가는지 ──
-  // 새벽(예: 01:00)은 표가 자정을 넘어 이어지는 경우 "어제 칸의 25:00"으로 봅니다.
-  const rawNow = now.getHours() * 60 + now.getMinutes()
-  let nowDayKey = null
-  let nowMinutes = 0
-  if (rawNow >= dayStart && rawNow <= dayEnd) {
-    nowDayKey = todayKey(now)
-    nowMinutes = rawNow
-  } else if (rawNow + 1440 <= dayEnd) {
-    nowDayKey = todayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1))
-    nowMinutes = rawNow + 1440
-  }
+  // ── 현재 시각 줄 ──
+  // 자정을 넘어가는 표(예: ~새벽 2시)에선 이른 새벽을 그날 표의 연장선(25:00)으로 봄
+  // — 오늘 탭 타임블록과 똑같은 규칙이라 두 화면의 빨간 줄이 늘 같은 자리를 가리킵니다.
   const todayK = todayKey(now)
+  let nowMinutes = now.getHours() * 60 + now.getMinutes()
+  if (nowMinutes < dayStart) nowMinutes += 1440
+  const nowDayKey = nowMinutes >= dayStart && nowMinutes <= dayEnd ? todayK : null
 
   // 빈 칸을 누른 위치 → 30분 단위 시각으로 변환
   function handleEmptyClick(event, dateKey) {
@@ -130,13 +125,13 @@ export default function WeekGrid({
               {laid.map(({ block, topPct, heightPct, leftPct, widthPct }) => {
                 const px = (heightPct / 100) * gridH
                 const showTitle = px >= 14
+                // 완료 체크 동그라미 — '넓게' 보기에서 띠가 충분히 크고 넓을 때만 (좁으면 오탭 남)
+                const showCheck = !dense && px >= 26 && widthPct >= 50
+                const timeRange = `${minutesToLabel(block.start)}–${minutesToLabel(block.end)}`
                 return (
-                  <button
+                  <div
                     key={block.id}
-                    type="button"
-                    onClick={() => onPickBlock(key, block)}
-                    title={`${minutesToLabel(block.start)}–${minutesToLabel(block.end)} ${block.title ?? ''}`}
-                    className="absolute z-[5] overflow-hidden rounded-[3px] text-left transition active:scale-[0.97]"
+                    className="absolute z-[5] overflow-hidden rounded-[3px] transition active:scale-[0.97]"
                     style={{
                       top: `${topPct}%`,
                       height: `${heightPct}%`,
@@ -149,17 +144,44 @@ export default function WeekGrid({
                       boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.06)',
                     }}
                   >
-                    {showTitle && (
-                      <span
-                        className={`block px-1 pt-px font-bold leading-[1.15] ${dense ? 'text-[9px]' : 'text-[11px]'} ${
-                          block.done ? 'line-through' : ''
-                        }`}
-                      >
-                        {block.done ? '✓ ' : ''}
-                        {block.title}
-                      </span>
-                    )}
-                  </button>
+                    {/* 띠 전체 = 수정 버튼 (완료 동그라미만 그 위에 따로 얹힘) */}
+                    <button
+                      type="button"
+                      onClick={() => onPickBlock(key, block)}
+                      title={`${timeRange} ${block.title ?? ''}`}
+                      aria-label={`${timeRange} ${block.title ?? '블록'} 수정`}
+                      className="absolute inset-0 h-full w-full cursor-pointer"
+                    />
+
+                    <div className="pointer-events-none relative flex items-start gap-1 px-1 pt-0.5">
+                      {showCheck && (
+                        <button
+                          type="button"
+                          onClick={() => onToggleDone(key, block.id)}
+                          aria-label={block.done ? '완료 취소' : '완료 체크'}
+                          aria-pressed={!!block.done}
+                          className="pointer-events-auto mt-px flex size-4 shrink-0 items-center justify-center rounded-full border-2 text-[9px] font-bold leading-none"
+                          style={{
+                            borderColor: block.done ? 'transparent' : 'rgba(0,0,0,0.4)',
+                            background: block.done ? 'rgba(0,0,0,0.55)' : 'transparent',
+                            color: block.done ? '#fff' : 'inherit',
+                          }}
+                        >
+                          {block.done ? '✓' : ''}
+                        </button>
+                      )}
+                      {showTitle && (
+                        <span
+                          className={`min-w-0 font-bold leading-[1.15] ${dense ? 'text-[9px]' : 'text-[11px]'} ${
+                            block.done ? 'line-through' : ''
+                          }`}
+                        >
+                          {block.done && !showCheck ? '✓ ' : ''}
+                          {block.title}
+                        </span>
+                      )}
+                    </div>
+                  </div>
                 )
               })}
 

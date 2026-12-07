@@ -66,6 +66,15 @@ export default function WeekTimetableTab() {
     setEditing(null)
   }
 
+  /** 완료 체크 토글 — 그 블록이 속한 날짜 칸만 건드림 */
+  function toggleBlockDone(dateKey, id) {
+    const dayBlocks = allBlocks[dateKey] ?? []
+    setAllBlocks({
+      ...allBlocks,
+      [dateKey]: dayBlocks.map((b) => (b.id === id ? { ...b, done: !b.done } : b)),
+    })
+  }
+
   function deleteBlock(id) {
     const { dateKey } = editing
     setAllBlocks({ ...allBlocks, [dateKey]: (allBlocks[dateKey] ?? []).filter((b) => b.id !== id) })
@@ -132,7 +141,8 @@ export default function WeekTimetableTab() {
           </div>
         </div>
         <p className="mb-3 text-xs text-[var(--color-muted)]">
-          빈 자리를 탭하면 새 블록, 색칠된 띠를 탭하면 수정 · 완료 체크는 오늘 탭에서
+          빈 자리를 탭하면 새 블록, 색칠된 띠를 탭하면 수정 ·{' '}
+          {zoomId === 'wide' ? '띠 왼쪽 동그라미로 완료 체크' : '완료 체크는 ‘넓게’ 보기에서'}
         </p>
 
         <WeekGrid
@@ -146,6 +156,7 @@ export default function WeekTimetableTab() {
           onPickEmpty={(dateKey, minute) =>
             setEditing({ dateKey, initial: { start: minute, end: Math.min(minute + 60, dayEnd) } })
           }
+          onToggleDone={toggleBlockDone}
         />
 
         {hiddenCount > 0 && (
