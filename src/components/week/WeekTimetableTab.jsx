@@ -7,10 +7,12 @@ import { countHiddenBlocks, hoursLabel } from '../../lib/timegrid.js'
 import BlockEditor from '../today/BlockEditor.jsx'
 import WeekGrid from './WeekGrid.jsx'
 
-// 보기 배율 두 가지 — 기본은 "한눈에"(일주일이 한 화면에 들어옴)
-const ZOOMS = {
-  fit: { id: 'fit', label: '한눈에', rowH: 17, colMinWidth: 0 },
-  wide: { id: 'wide', label: '넓게', rowH: 38, colMinWidth: 86 },
+// 보기 두 가지 — 기본은 "플래너"(오늘 탭 격자를 7개 붙여 놓은 종이 플래너 모양)
+// planner: 10분 칸·제목·완료 동그라미까지 다 보임 (가로로 밀어서 봄)
+// fit: 높이를 줄여 일주일이 한 화면에 쏙 들어오는 훑어보기용 (색으로만 파악)
+const VIEWS = {
+  planner: { id: 'planner', label: '플래너', rowH: 40, colMinWidth: 66, showTenMin: true, showDetail: true },
+  fit: { id: 'fit', label: '한눈에', rowH: 17, colMinWidth: 0, showTenMin: false, showDetail: false },
 }
 
 /** 7일 키 배열 → "12월 1일 ~ 12월 7일" */
@@ -27,13 +29,13 @@ export default function WeekTimetableTab() {
   const [allTodos] = useStoredState('todos', [])
   const [settings] = useStoredState('settings', {})
   const [weekOffset, setWeekOffset] = useState(0)
-  // 배율은 화면 설정이라 백업·동기화에 안 섞이게 따로 저장
-  const [zoomId, setZoomId] = useState(() => (load('uiWeek', {}).zoom === 'wide' ? 'wide' : 'fit'))
+  // 보기 설정은 화면 설정이라 백업·동기화에 안 섞이게 따로 저장
+  const [viewId, setViewId] = useState(() => (load('uiWeek', {}).view === 'fit' ? 'fit' : 'planner'))
   const [editing, setEditing] = useState(null) // null=닫힘, { dateKey, initial }
 
   const dayStart = settings.timeblockStart ?? 360
   const dayEnd = settings.timeblockEnd ?? 1560 // 새벽 2시까지 (자정 넘어 26:00)
-  const zoom = ZOOMS[zoomId] ?? ZOOMS.fit
+  const view = VIEWS[viewId] ?? VIEWS.planner
 
   // 보고 있는 주의 기준 날짜 (이번 주에서 7일씩 이동)
   const base = new Date()
@@ -51,9 +53,9 @@ export default function WeekTimetableTab() {
     0,
   )
 
-  function changeZoom(id) {
-    setZoomId(id)
-    save('uiWeek', { ...load('uiWeek', {}), zoom: id })
+  function changeView(id) {
+    setViewId(id)
+    save('uiWeek', { ...load('uiWeek', {}), view: id })
   }
 
   /** 블록 저장 — 반드시 그 블록이 속한 날짜 칸에만 씀 */
@@ -116,7 +118,7 @@ export default function WeekTimetableTab() {
       <section className="sao-card p-4 sm:p-5">
         <div className="mb-2 flex items-center justify-between gap-2">
           <h3 className="sao-title font-bold">
-            주간 타임테이블
+            주간 플래너
             {plannedMinutes > 0 && (
               <span className="ml-2 text-sm font-medium text-[var(--color-muted)]">
                 계획 {hoursLabel(plannedMinutes)}
@@ -124,25 +126,26 @@ export default function WeekTimetableTab() {
               </span>
             )}
           </h3>
-          {/* 보기 배율 */}
+          {/* 보기 전환 */}
           <div className="flex shrink-0 rounded-lg border border-black/10 p-0.5">
-            {Object.values(ZOOMS).map((z) => (
+            {Object.values(VIEWS).map((v) => (
               <button
-                key={z.id}
-                onClick={() => changeZoom(z.id)}
-                aria-pressed={zoomId === z.id}
+                key={v.id}
+                onClick={() => changeView(v.id)}
+                aria-pressed={viewId === v.id}
                 className={`rounded-[6px] px-2 py-1 text-[11px] font-bold transition ${
-                  zoomId === z.id ? 'bg-[var(--color-accent)] text-white' : 'text-[var(--color-muted)]'
+                  viewId === v.id ? 'bg-[var(--color-accent)] text-white' : 'text-[var(--color-muted)]'
                 }`}
               >
-                {z.label}
+                {v.label}
               </button>
             ))}
           </div>
         </div>
         <p className="mb-3 text-xs text-[var(--color-muted)]">
-          빈 자리를 탭하면 새 블록, 색칠된 띠를 탭하면 수정 ·{' '}
-          {zoomId === 'wide' ? '띠 왼쪽 동그라미로 완료 체크' : '완료 체크는 ‘넓게’ 보기에서'}
+          {viewId === 'planner'
+            ? '빈 칸을 탭하면 새 블록, 색칠된 칸을 탭하면 수정 · 한 칸 = 10분 · 띠 왼쪽 동그라미로 완료 체크'
+            : '일주일 훑어보기 — 색으로만 보여요 · 탭하면 수정, 자세히 보려면 ‘플래너’'}
         </p>
 
         <WeekGrid
@@ -150,8 +153,10 @@ export default function WeekTimetableTab() {
           blocksByDay={allBlocks}
           dayStart={dayStart}
           dayEnd={dayEnd}
-          rowH={zoom.rowH}
-          colMinWidth={zoom.colMinWidth}
+          rowH={view.rowH}
+          colMinWidth={view.colMinWidth}
+          showTenMin={view.showTenMin}
+          showDetail={view.showDetail}
           onPickBlock={(dateKey, block) => setEditing({ dateKey, initial: block })}
           onPickEmpty={(dateKey, minute) =>
             setEditing({ dateKey, initial: { start: minute, end: Math.min(minute + 60, dayEnd) } })
@@ -165,9 +170,9 @@ export default function WeekTimetableTab() {
             설정에서 범위를 넓히면 보여요
           </p>
         )}
-        {zoomId === 'fit' && (
+        {viewId === 'planner' && (
           <p className="mt-2 text-[11px] text-[var(--color-muted)]">
-            글자가 잘 안 보이면 ‘넓게’를 눌러 보세요 (좌우로 밀어서 봅니다)
+            좌우로 밀어서 요일을 넘겨요 (시간 칸은 따라 움직이지 않고 고정)
           </p>
         )}
       </section>
